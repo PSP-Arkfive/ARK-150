@@ -7,6 +7,7 @@
 #include <pspdisplay_kernel.h>
 
 #include <cfwmacros.h>
+#include <psppayloadex.h>
 #include <systemctrl.h>
 #include <systemctrl_se.h>
 #include <systemctrl_ark.h>
