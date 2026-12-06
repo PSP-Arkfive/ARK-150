@@ -24,62 +24,11 @@ PSP_MODULE_INFO("Recovery", PSP_MODULE_USER, 1, 0);
 PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER | PSP_THREAD_ATTR_VFPU);
 PSP_HEAP_SIZE_KB(4096);
 
-int psp_model;
-ARKConfig _arkconf;
-ARKConfig* ark_config = &_arkconf;
+ARKConfig ark_config;
 CFWConfig config;
-SEConfigARK150 se_config;
-int is_launcher_mode = 0;
 
 extern int proshell_main();
 
-
-SceUID get_thread_id(const char *name)
-{
-    int ret, count, i;
-    SceUID ids[128];
-
-    ret = sceKernelGetThreadmanIdList(SCE_KERNEL_TMID_Thread, ids, sizeof(ids), &count);
-
-    if(ret < 0) {
-    	return -1;
-    }
-
-    for(i=0; i<count; ++i) {
-    	SceKernelThreadInfo info;
-
-    	info.size = sizeof(info);
-    	ret = sceKernelReferThreadStatus(ids[i], &info);
-
-    	if(ret < 0) {
-    		continue;
-    	}
-
-    	if(0 == strcmp(info.name, name)) {
-    		return ids[i];
-    	}
-    }
-
-    return -2;
-}
-
-void suspend_thread(const char *thread_name)
-{
-    int ret;
-
-    ret = get_thread_id(thread_name);
-
-    sceKernelSuspendThread(ret);
-}
-
-void suspend_vsh_thread(void)
-{
-    sceDisplayWaitVblankStart();
-    suspend_thread("SCE_VSH_GRAPHICS");
-    suspend_thread("movie_player");
-    suspend_thread("audio_buffer");
-    suspend_thread("music_player");
-}
 
 static int selected_choice(u32 choice) {
     switch (choice){
@@ -148,13 +97,7 @@ static void draw(char** options, int size, int dir){
 
 int main(SceSize args, void *argp) {
 
-    suspend_vsh_thread();
     pspDebugScreenInit();
-
-    if (is_launcher_mode){
-        sceKernelDelayThread(10000);
-        proshell_main();
-    }
 
     SceCtrlData pad;
     char *options[] = {
@@ -205,15 +148,11 @@ int main(SceSize args, void *argp) {
 
 int module_start(int argc, void* argv){
 
-    psp_model = kuKernelGetModel();
-    sctrlArkGetConfig(ark_config);
-    sctrlSEGetConfig((SEConfig*)&se_config);
-    is_launcher_mode = (strcmp(ark_config->launcher, "PROSHELL") == 0);
+    sctrlArkGetConfig(&ark_config);
+
+    void pspmalloc_init(int use_vpl);
+    pspmalloc_init(0);
 
     int uid = sceKernelCreateThread("ClassicRecovery", main, 16 - 1, 32*1024, PSP_THREAD_ATTR_USER | PSP_THREAD_ATTR_VFPU, NULL);
     sceKernelStartThread(uid, 0, NULL);
-}
-
-void _exit(){
-    sctrlKernelExitVSH(NULL);
 }

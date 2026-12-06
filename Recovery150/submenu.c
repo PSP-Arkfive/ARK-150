@@ -19,8 +19,6 @@ extern ARKConfig* ark_config;
 extern CFWConfig config;
 extern List plugins;
 
-extern int psp_model;
-
 
 #define SCREEN_WIDTH 58
 #define SCREEN_HEIGHT 33 

@@ -123,7 +123,7 @@ int sceKernelGzipDecompressPatched(u8 *dest, u32 destSize, const u8 *src, void *
 
     if (reboot66x || force_reboot66x)
     {
-        if (strcmp(ark_config660->exploit_id, DC_EXPLOIT_ID) == 0) {
+        if (strcmp(ark_config660->exploit_id, DC_EXPLOIT_ID) == 0 || strcmp(ark_config660->exploit_id, TM_EXPLOIT_ID) == 0) {
             sceKernelGzipDecompress((unsigned char *)REBOOTEX_TEXT, REBOOTEX_MAX_SIZE, rebootbuffer_ms_psp, NULL);
         }
         else {
