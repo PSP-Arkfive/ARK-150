@@ -36,39 +36,47 @@ void sctrlHENSetLoadRebootOverrideHandler(int (* func)(void * arg1, unsigned int
     LoadRebootOverrideHandler = func;
 }
 
-u32 sctrlHENFindFunction(const char * szMod, const char * szLib, u32 nid)
-{
+u32 sctrlHENFindFunction(const char * modname, const char *library, u32 nid){
     // Find Target Module
-    SceModule * pMod = (SceModule *)sceKernelFindModuleByName(szMod);
-    
+    SceModule * mod = (SceModule *)sceKernelFindModuleByName(modname);
+
     // Module not found
-    if(pMod == NULL)
+    if (mod == NULL)
     {
         // Attempt to find it by Address
-        pMod = (SceModule *)sceKernelFindModuleByAddress((unsigned int)szMod);
-        
+        mod = (SceModule *)sceKernelFindModuleByAddress((unsigned int)modname);
+
         // Module not found
-        if(pMod == NULL) return 0;
+        if (mod == NULL) return 0;
     }
-    
+
+    return sctrlHENFindFunctionInMod(mod, library, nid);
+}
+
+// Find Function Address
+u32 sctrlHENFindFunctionInMod(SceModule * mod, const char * library, u32 nid)
+{
+
+    if (mod == NULL) return 0;
+
     // Fetch Export Table Start Address
-    void * entTab = pMod->ent_top;
-    
+    void * entTab = mod->ent_top;
+
     // Iterate Exports
-    for (int i = 0; i < pMod->ent_size;)
+    for (int i = 0; i < mod->ent_size;)
     {
         // Cast Export Table Entry
         struct SceLibraryEntryTable * entry = (struct SceLibraryEntryTable *)(entTab + i);
-        
+
         // Found Matching Library
-        if(entry->libname != NULL && szLib != NULL && 0 == strcmp(entry->libname, szLib))
+        if(entry->libname != NULL && library != NULL && 0 == strcmp(entry->libname, library))
         {
             // Accumulate Function and Variable Exports
             unsigned int total = entry->stubcount + entry->vstubcount;
-            
+
             // NID + Address Table
-            unsigned int * vars = entry->entrytable;
-            
+            u32 * vars = entry->entrytable;
+
             // Exports available
             if(total > 0)
             {
@@ -80,11 +88,11 @@ u32 sctrlHENFindFunction(const char * szMod, const char * szLib, u32 nid)
                 }
             }
         }
-        
+
         // Move Pointer
         i += (entry->len * 4);
     }
-    
+
     // Function not found
     return 0;
 }

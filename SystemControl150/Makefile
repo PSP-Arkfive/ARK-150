@@ -21,6 +21,13 @@ OBJS = \
 	src/threadman.o \
 	src/missingfunc.o \
 	src/msstor_cache.o \
+	src/iso/isofs_driver.o \
+	src/iso/csoread.o \
+	src/iso/isoread.o \
+	src/iso/daxread.o \
+	src/iso/umd9660_driver.o \
+	src/iso/umd_patch.o \
+	src/iso/umd9660_m33driver.o
 
 all: $(TARGET).prx
 INCDIR = include

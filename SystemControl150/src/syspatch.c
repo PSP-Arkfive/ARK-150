@@ -150,7 +150,7 @@ static int sceGpioPortReadPatched(void) {
     return GPRValue;
 }
 
-int sceUmdRegisterUMDCallBackPatched(int cbid) {
+static int sceUmdRegisterUMDCallBackPatched(int cbid) {
     int k1 = pspSdkSetK1(0);
     int res = sceKernelNotifyCallback(cbid, PSP_UMD_NOT_PRESENT);
     pspSdkSetK1(k1);

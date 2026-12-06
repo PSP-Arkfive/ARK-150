@@ -64,3 +64,11 @@ void* user_malloc(size_t size){
 void* user_memalign(unsigned int align, unsigned int size){
     return generic_memalign(PSP_MEMORY_PARTITION_USER, align, size);
 }
+
+void* sctrlKernelMalloc(size_t size){
+    return generic_malloc(PSP_MEMORY_PARTITION_KERNEL, size);
+}
+
+void sctrlKernelFree(void* ptr){
+    oe_free(ptr);
+}
