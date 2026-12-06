@@ -18,6 +18,9 @@ dist:
 
 Core:
 	make -C Rebootex/Rebootex150
+	make -C Rebootex/Rebootex660/nand
+	make -C Rebootex/Rebootex660/msdc
+	make -C Rebootex/Rebootex660/mstt
 	make -C SystemControl150
 	make -C VSHControl150
 	make -C VSHMenu150
@@ -37,6 +40,9 @@ Language:
 
 clean:
 	make -C Rebootex/Rebootex150 clean
+	make -C Rebootex/Rebootex660/nand clean
+	make -C Rebootex/Rebootex660/msdc clean
+	make -C Rebootex/Rebootex660/mstt clean
 	make -C SystemControl150 clean
 	make -C VSHControl150 clean
 	make -C VSHMenu150 clean

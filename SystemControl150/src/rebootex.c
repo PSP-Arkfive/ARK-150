@@ -10,8 +10,8 @@
 
 
 #include "../Rebootex/Rebootex150/rebootex150.h"
-#include "../Rebootex/Rebootex660/payload.h"
-#include "../Rebootex/Rebootex660/payload_tmctrl.h"
+#include "../Rebootex/Rebootex660/nand/rebootex.h"
+#include "../Rebootex/Rebootex660/msdc/rebootex.h"
 
 REBOOT150_BUFFER
 REBOOT661_BUFFER
