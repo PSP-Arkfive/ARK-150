@@ -1,8 +1,8 @@
-/kd/pspbtcnf.txt,Core/btcnf/pspbtcnf.txt
-/kd/pspbtcnf_game.txt,Core/btcnf/pspbtcnf_game.txt
-/kd/ark_systemctrl150.prx,Core/SystemControl150/systemctrl150.prx
-/kd/ark_vshctrl150.prx,Core/VSHControl150/vshctrl150.prx
-/vsh/module/ark_satelite150.prx,Core/VSHMenu150/satelite150.prx
-/vsh/module/ark_recovery150.prx,Core/Recovery150/recovery150.prx
-/mainbinex.raw,Core/MSIPL/mainbinex/mainbinex
-/msipl.raw,Core/MSIPL/stage1/msipl
+/kd/pspbtcnf.txt,btcnf/pspbtcnf.txt
+/kd/pspbtcnf_game.txt,btcnf/pspbtcnf_game.txt
+/kd/ark_systemctrl150.prx,SystemControl150/systemctrl150.prx
+/kd/ark_vshctrl150.prx,VSHControl150/vshctrl150.prx
+/vsh/module/ark_satelite150.prx,VSHMenu150/satelite150.prx
+/vsh/module/ark_recovery150.prx,Recovery150/recovery150.prx
+/mainbinex.raw,MSIPL/mainbinex/mainbinex
+/msipl.raw,MSIPL/stage1/msipl
