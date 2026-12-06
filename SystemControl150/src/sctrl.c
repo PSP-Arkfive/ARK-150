@@ -20,6 +20,34 @@ void sctrlArkSetConfig(ARKConfig* conf){
 	if (conf && ark_config) memcpy(ark_config, conf, sizeof(ARKConfig));
 }
 
+// Load Execute Module via Kernel Internal Function
+int (* _sceLoadExecVSHWithApitype)(int, const char*, struct SceKernelLoadExecVSHParam*, unsigned int) = NULL;
+int sctrlKernelLoadExecVSHWithApitype(int apitype, const char * file, struct SceKernelLoadExecVSHParam * param)
+{
+    // Elevate Permission Level
+    unsigned int k1 = pspSdkSetK1(0);
+
+    // Load Execute Module
+    int result = _sceLoadExecVSHWithApitype(apitype, file, param, 0x10000);
+
+    // Restore Permission Level on Failure
+    pspSdkSetK1(k1);
+
+    // Return Error Code
+    return result;
+}
+
+int (*_sceKernelExitVSH)(void*) = NULL;
+int sctrlKernelExitVSH(struct SceKernelLoadExecVSHParam *param)
+{
+    u32 k1;
+    int ret = -1;
+    k1 = pspSdkSetK1(0);
+    ret = _sceKernelExitVSH(param);
+    pspSdkSetK1(k1);
+    return ret;
+}
+
 void sctrlHENHijackFunction(SctrlFunctionPatchData* patch_data, void* func_addr, void* patch_func, void** orig_func) {
 
     void* ptr = patch_data;

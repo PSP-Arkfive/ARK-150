@@ -19,17 +19,6 @@ STMOD_HANDLER sctrlHENSetStartModuleHandler(STMOD_HANDLER new_handler)
     return on_module_start;
 }
 
-int sctrlKernelExitVSH(struct SceKernelLoadExecVSHParam *param)
-{
-    u32 k1;
-    int ret = -1;
-    k1 = pspSdkSetK1(0);
-    int (*_KernelExitVSH)(void*) = (void*)sctrlHENFindFunction("sceLoadExec", "LoadExecForKernel", 0xA3D5E142);
-    ret = _KernelExitVSH(param);
-    pspSdkSetK1(k1);
-    return ret;
-}
-
 extern int (* LoadRebootOverrideHandler)(void * arg1, unsigned int arg2, void * arg3, unsigned int arg4);
 void sctrlHENSetLoadRebootOverrideHandler(int (* func)(void * arg1, unsigned int arg2, void * arg3, unsigned int arg4))
 {

@@ -231,6 +231,19 @@ static int ARKSyspatchOnModuleStart(SceModule * mod)
     else if (strcmp(moduleName, "sceLoadExec") == 0)
     {
         patchLoadExec();
+
+        // Hijack all execute calls
+        extern int (* _sceLoadExecVSHWithApitype)(int, const char*, struct SceKernelLoadExecVSHParam*, unsigned int);
+        extern int sctrlKernelLoadExecVSHWithApitype(int apitype, const char * file, struct SceKernelLoadExecVSHParam * param);
+        u32 _LoadExecVSHWithApitype = sctrlHENFindFirstJAL(sctrlHENFindFunction("sceLoadExec", "LoadExecForKernel", 0x1B97BDB3));
+        HIJACK_FUNCTION(_LoadExecVSHWithApitype, sctrlKernelLoadExecVSHWithApitype, _sceLoadExecVSHWithApitype);
+
+        // Hijack exit calls
+        extern int (*_sceKernelExitVSH)(void*);
+        extern int sctrlKernelExitVSH(struct SceKernelLoadExecVSHParam *param);
+        u32 _KernelExitVSH = sctrlHENFindFunction("sceLoadExec", "LoadExecForKernel", 0xA3D5E142);
+        HIJACK_FUNCTION(_KernelExitVSH, sctrlKernelExitVSH, _sceKernelExitVSH);
+
         sctrlFlushCache();
     }
     else if (strcmp(moduleName, "sceController_Service") == 0){
@@ -251,6 +264,7 @@ static int ARKSyspatchOnModuleStart(SceModule * mod)
                     
                     void DoNoUmdPatches(void);
                     DoNoUmdPatches();
+                    sctrlFlushCache();
 
                     sceIoAssign("disc0:", "umd0:", "isofs0:", IOASSIGN_RDONLY, NULL, 0);
                 }
