@@ -16,10 +16,12 @@
 #include "modulemanager.h"
 #include "loadexec.h"
 #include "controller.h"
+#include "iso/isofs_driver.h"
 
 
 extern ARKConfig* ark_config;
 extern SEConfigARK150 se_config;
+extern RebootexConfigARK rebootex_config;
 
 void sceDisplaySetBrightnessPatched(int level, int unk1);
 int SysEventHandler(int eventId, char *eventName, void *param, int *result);
@@ -231,11 +233,30 @@ static int ARKSyspatchOnModuleStart(SceModule * mod)
         patchLoadExec();
         sctrlFlushCache();
     }
-    else if (strcmp(mod->modname, "sceController_Service") == 0){
+    else if (strcmp(moduleName, "sceController_Service") == 0){
         // Allow exiting through key combo
         patchController(mod);
         sctrlFlushCache();
     }
+
+    else if (strcmp(moduleName, "sceImpose_Driver") == 0){
+		// handle ISO driver
+        if (sceKernelBootFrom() == PSP_BOOT_DISC){
+            char *isopath = sctrlSEGetUmdFile();
+            if (isopath){
+                if (rebootex_config.iso_mode >= MODE_OE_LEGACY)
+                {
+                    sceIoDelDrv("isofs");
+                    sceIoAddDrv(getisofs_driver());
+                    
+                    void DoNoUmdPatches(void);
+                    DoNoUmdPatches();
+
+                    sceIoAssign("disc0:", "umd0:", "isofs0:", IOASSIGN_RDONLY, NULL, 0);
+                }
+            }
+        }
+	}
 
     // Boot Complete Action not done yet
     if (booted == 0)

@@ -38,6 +38,16 @@ RebootexConfigARK rebootex_config = {
 static int reboot66x = 0;
 int force_reboot66x = 0;
 
+void sctrlSESetBootConfFileIndex(int type)
+{
+	rebootex_config.iso_mode = type;
+}
+
+unsigned int sctrlSEGetBootConfFileIndex(void)
+{
+	return rebootex_config.iso_mode;
+}
+
 int LoadExecActionPatched(int apitype, void *a1, void *a2, void *a3, void *t0)
 {
     if ((apitype & 0x200) == 0x200) /* vsh */
