@@ -24,7 +24,6 @@ OBJS = \
 	src/iso/isofs_driver.o \
 	src/iso/csoread.o \
 	src/iso/isoread.o \
-	src/iso/daxread.o \
 	src/iso/umd9660_driver.o \
 	src/iso/umd_patch.o \
 	src/iso/umd9660_m33driver.o
@@ -44,7 +43,7 @@ USE_KERNEL_LIBS=1
 
 LIBDIR = lib
 LDFLAGS =  -nostartfiles
-LIBS = -lpspsemaphore -lpspdisplay_driver_weak -lpspreg_driver_weak
+LIBS = -lcisoread -lmicrolz -lpspsemaphore -lpspdisplay_driver_weak -lpspreg_driver_weak
 
 PSP_FW_VERSION = 150
 

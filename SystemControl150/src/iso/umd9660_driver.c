@@ -11,21 +11,14 @@
 
 #include "psperror.h"
 
+#include <ciso.h>
 #include <systemctrl_se.h>
 #include <rebootexconfig.h>
 
-#include "csoread.h"
-#include "daxread.h"
 #include "isoread.h"
+#include "csoread.h"
 
 #include "umd9660_driver.h"
-#include "isofs_driver.h"
-
-enum {
-	ISO,
-	CSO,
-	DAX
-};
 
 SceUID umd_sema = -1;
 SceUID umdfd = -1;
@@ -36,7 +29,7 @@ int umd_open = 0;
 SceOff umd_cur_offset;
 
 static u8 *sectorbuf = NULL;
-static int umd_format;
+static int is_compressed;
 static char umd_buff[128];//
 static char *umdfilename = umd_buff;
 
@@ -52,6 +45,8 @@ static UmdReadParams umd_read_params;
 static int UmdRead_secbuf(int lba);
 
 extern RebootexConfigARK rebootex_config;
+extern CisoFile g_ciso_file;
+
 
 char *sctrlSEGetUmdFile()//GetUmdFile
 {
@@ -108,25 +103,6 @@ void sctrlSESetDiscType(int type)
 	pspSdkSetK1(k1);
 }
 
-static int GetIsoDiscSize()
-{
-	if(umd_format)
-	{
-		if (umd_format == CSO)
-		{
-			return CisofileGetDiscSize(umdfd);
-		}
-		else
-		{
-			return DaxfileGetDiscSize(umdfd);
-		}
-	}
-	else
-	{
-		return IsofileGetDiscSize(umdfd);
-	}
-}
-
 int OpenIso()
 {
 	sceIoClose( umdfd );
@@ -144,18 +120,23 @@ int OpenIso()
 	}
 
 	umdfd = fd;
-	umd_format = ISO;
+	is_compressed = 0;
 
-	if(CisoOpen(umdfd) >= 0)
-	{
-		umd_format = CSO;
-	}
-	else if (DaxOpen(umdfd) >= 0)
-	{
-		umd_format = DAX;
-	}
+	g_ciso_file.reader_arg = (void*)umdfd;
 
-	umd_file_len/*dataA6E0*/ = GetIsoDiscSize();
+    is_compressed = ciso_open(&g_ciso_file);
+
+    if (is_compressed < 0) return is_compressed;
+    // total number of DVD sectors (2K) in the original ISO.
+    if (is_compressed > 0){
+        umd_file_len = g_ciso_file.uncompressed_size / ISO_SECTOR_SIZE;
+    }
+    else {
+        SceOff off = sceIoLseek(umdfd, 0, PSP_SEEK_CUR);
+        SceOff total = sceIoLseek(umdfd, 0, PSP_SEEK_END);
+        sceIoLseek(umdfd, off, PSP_SEEK_SET);
+        umd_file_len = total / ISO_SECTOR_SIZE;
+    }
 
 //	umd_cur_sector = -1;
 	umd_open = 1;
@@ -210,16 +191,9 @@ int Umd9660ReadSectors3()
 		}
 	}
 
-	if (umd_format)
+	if (is_compressed)
 	{
-		if (umd_format == CSO)
-		{
-			return CisofileReadSectors(umd_read_params.lba, umd_read_params.nsectors, umd_read_params.buf);
-		}
-		else
-		{
-			return DaxfileReadSectors(umd_read_params.buf, umd_read_params.nsectors, umd_read_params.lba);
-		}
+		return CisofileReadSectors(umd_read_params.lba, umd_read_params.nsectors, umd_read_params.buf);
 	}
 	else
 	{
@@ -259,16 +233,9 @@ int  Umd9660ReadSectors2(int lba, int nsectors, void *buf)
 		}
 	}
 
-	if(umd_format)
+	if (is_compressed)
 	{
-		if (umd_format == CSO)
-		{
-			return CisofileReadSectors(lba, nsectors, buf);//loc_00005A28
-		}
-		else
-		{
-			return DaxfileReadSectors(buf, nsectors, lba);
-		}
+		return CisofileReadSectors(lba, nsectors, buf);//loc_00005A28
 	}
 	else
 	{
