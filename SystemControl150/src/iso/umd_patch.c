@@ -108,8 +108,6 @@ static const u32 umd_nid_list[][2] = {
 	{ 0x4A9E5E29, 0	},//sceUmdWaitDriveStatCB
 	{ 0x6B4A146C, (u32)sceUmdGetDriveStatPatched	},
 	{ 0x20628E6F, 0	},//sceUmdGetErrorStat
-	{ 0x87533940, 0	},//sceUmdReplaceProhibit
-	{ 0xCBE9F02A, 0	},//sceUmdReplacePermit
 };
 
 void DoNoUmdPatches()

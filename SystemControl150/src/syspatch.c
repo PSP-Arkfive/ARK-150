@@ -251,7 +251,11 @@ static int ARKSyspatchOnModuleStart(SceModule * mod)
         patchController(mod);
         sctrlFlushCache();
     }
-
+    else if (strcmp(moduleName, "sceMediaSync") == 0)
+    {
+        if (sceKernelInitApitype() == 0x120 && strlen(rebootex_config.iso_path))
+            sctrlSEMountUmdFromFile(rebootex_config.iso_path, 1, 1);
+    }
     else if (strcmp(moduleName, "sceImpose_Driver") == 0){
 		// handle ISO driver
         if (sceKernelBootFrom() == PSP_BOOT_DISC){

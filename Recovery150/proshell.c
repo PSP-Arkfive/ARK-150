@@ -822,7 +822,7 @@ void start(void)
         // Prepare ISO Reboot
         param.args = strlen(ebootpath) + 1;
         param.argp = ebootpath;
-        param.key = "umdemu";
+        param.key = "game";
         
         // PSN EBOOT Support
         if(isEboot(bootpath))
@@ -844,7 +844,7 @@ void start(void)
     int runlevel = getRunlevelMode(mode);
 
     // Trigger Reboot
-    sctrlKernelLoadExecVSHWithApitype(runlevel, bootpath, &param);
+    sctrlKernelLoadExecVSHWithApitype(runlevel, param.argp, &param);
 }
 
 // Delete Application

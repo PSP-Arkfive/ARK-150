@@ -12,6 +12,7 @@
 #include "psperror.h"
 
 #include <systemctrl_se.h>
+#include <rebootexconfig.h>
 
 #include "csoread.h"
 #include "daxread.h"
@@ -50,6 +51,7 @@ static UmdReadParams umd_read_params;
 
 static int UmdRead_secbuf(int lba);
 
+extern RebootexConfigARK rebootex_config;
 
 char *sctrlSEGetUmdFile()//GetUmdFile
 {
@@ -79,6 +81,18 @@ void sctrlSESetUmdFile(const char *umd)
 
 	umdfd = -1;//dataA6D0
 	umd_open = 0;//dataA7D0
+
+	if (umd == NULL || umd[0] == 0){
+        rebootex_config.iso_path[0] = 0;
+    }
+    else {
+      // Overwrite Reboot Configuration UMD File
+		strncpy(rebootex_config.iso_path, umd, REBOOTEX_CONFIG_ISO_PATH_MAXSIZE - 1);
+		// Terminate String
+		rebootex_config.iso_path[REBOOTEX_CONFIG_ISO_PATH_MAXSIZE - 1] = 0;
+    }
+
+	
 }
 
 void sctrlSESetUmdFileEx(const char *umd, char *input)
@@ -120,6 +134,9 @@ int OpenIso()
 
 	int fd = sceIoOpen(umdfilename , PSP_O_RDONLY , 0 );
 //	printf("%s open %s ret = 0x%08X \n", __func__ , umdfilename, fd );
+
+	if (fd == 0x80020321)
+		sceKernelDelayThread(50 * 1000);
 
 	if(fd < 0)
 	{
