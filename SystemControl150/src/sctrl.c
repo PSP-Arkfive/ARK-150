@@ -27,8 +27,11 @@ int sctrlKernelLoadExecVSHWithApitype(int apitype, const char * file, struct Sce
     // Elevate Permission Level
     unsigned int k1 = pspSdkSetK1(0);
 
-    if (apitype == 0x125 || apitype == 0x123)
+    if (apitype == 0x125 || apitype == 0x123){
         apitype = 0x120;
+        file = param->argp;
+        param->key = "game";
+    }
 
     // Load Execute Module
     int result = _sceLoadExecVSHWithApitype(apitype, file, param, 0x10000);

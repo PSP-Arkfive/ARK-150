@@ -58,7 +58,7 @@ u32 sctrlHENFindFunctionInMod(SceModule * mod, const char * library, u32 nid)
         struct SceLibraryEntryTable * entry = (struct SceLibraryEntryTable *)(entTab + i);
 
         // Found Matching Library
-        if(entry->libname != NULL && library != NULL && 0 == strcmp(entry->libname, library))
+        if (entry->libname == library || (library && entry->libname && strcmp(entry->libname, library) == 0))
         {
             // Accumulate Function and Variable Exports
             unsigned int total = entry->stubcount + entry->vstubcount;
@@ -67,13 +67,13 @@ u32 sctrlHENFindFunctionInMod(SceModule * mod, const char * library, u32 nid)
             u32 * vars = entry->entrytable;
 
             // Exports available
-            if(total > 0)
+            if (total > 0)
             {
                 // Iterate Exports
-                for(int j = 0; j < total; j++)
+                for (int j = 0; j < total; j++)
                 {
                     // Found Matching NID
-                    if(vars[j] == nid) return vars[total + j];
+                    if (vars[j] == nid) return vars[total + j];
                 }
             }
         }
