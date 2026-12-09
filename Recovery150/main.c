@@ -150,9 +150,6 @@ int module_start(int argc, void* argv){
 
     sctrlArkGetConfig(&ark_config);
 
-    void pspmalloc_init(int use_vpl);
-    pspmalloc_init(0);
-
     int uid = sceKernelCreateThread("ClassicRecovery", main, 16 - 1, 32*1024, PSP_THREAD_ATTR_USER | PSP_THREAD_ATTR_VFPU, NULL);
     sceKernelStartThread(uid, 0, NULL);
 }

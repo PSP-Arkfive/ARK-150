@@ -835,9 +835,16 @@ void start(void)
         // Normal ISO
         else
         {
-            // Switch to Inferno
-            sctrlSESetBootConfFileIndex(MODE_INFERNO);
             sctrlSESetUmdFile(bootpath);
+            if (strstr(bootpath, "/ISO/VIDEO/"))
+            {
+                sctrlSESetBootConfFileIndex(BOOT_MODE_VSHUMD);
+                sctrlKernelExitVSH(NULL);
+            }
+            else {
+                // Switch to Inferno
+                sctrlSESetBootConfFileIndex(MODE_INFERNO);
+            }
         }
     }
     
