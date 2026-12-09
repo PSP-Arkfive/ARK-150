@@ -253,26 +253,29 @@ static int ARKSyspatchOnModuleStart(SceModule * mod)
     }
     else if (strcmp(moduleName, "sceMediaSync") == 0)
     {
-        if (sceKernelInitApitype() == 0x120 && strlen(rebootex_config.iso_path))
+        //if (sceKernelInitApitype() == 0x120 && strlen(rebootex_config.iso_path))
+        if (rebootex_config.iso_path[0]
+            && rebootex_config.iso_mode >= MODE_OE_LEGACY
+            && (sceKernelInitApitype() == 0x120 || rebootex_config.iso_mode == BOOT_MODE_VSHUMD))
+        {
             sctrlSEMountUmdFromFile(rebootex_config.iso_path, 1, 1);
+        }
     }
     else if (strcmp(moduleName, "sceImpose_Driver") == 0){
 		// handle ISO driver
-        if (sceKernelBootFrom() == PSP_BOOT_DISC){
-            char *isopath = sctrlSEGetUmdFile();
-            if (isopath){
-                if (rebootex_config.iso_mode >= MODE_OE_LEGACY)
-                {
-                    sceIoDelDrv("isofs");
-                    sceIoAddDrv(getisofs_driver());
-                    
-                    void DoNoUmdPatches(void);
-                    DoNoUmdPatches();
-                    sctrlFlushCache();
+        if (sceKernelBootFrom() == PSP_BOOT_DISC
+            && rebootex_config.iso_mode >= MODE_OE_LEGACY
+            && rebootex_config.iso_path[0]
+        ){
+            sceIoDelDrv("isofs");
+            sceIoAddDrv(getisofs_driver());
+            
+            void DoNoUmdPatches(void);
+            DoNoUmdPatches();
+            sctrlFlushCache();
 
-                    sceIoAssign("disc0:", "umd0:", "isofs0:", IOASSIGN_RDONLY, NULL, 0);
-                }
-            }
+            sceIoAssign("disc0:", "umd0:", "isofs0:", IOASSIGN_RDONLY, NULL, 0);
+            
         }
 	}
 
