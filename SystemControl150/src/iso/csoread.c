@@ -23,7 +23,7 @@ int read_raw_data(void* arg, void* addr, u32 size, u32 offset)
 
 int CisofileReadSectors(int lba, int nsectors, void *buf)
 {
-	return ciso_read(&g_ciso_file, buf, nsectors * ISO_SECTOR_SIZE, lba * ISO_SECTOR_SIZE);
+	return ciso_read(&g_ciso_file, buf, nsectors * ISO_SECTOR_SIZE, lba * ISO_SECTOR_SIZE)/ISO_SECTOR_SIZE;
 }
 
 // for libcisoread
