@@ -4,9 +4,16 @@ OBJS = \
 	main.o \
 	vshmenu.o \
 	registry.o \
+	dirent_track.o \
+	disctype.o \
+	imports.o \
+	isoreader.o \
+	virtual_mp4.o \
+	virtual_pbp.o \
+	vshpatch.o \
+	xmbiso.o \
 
-
-INCDIR = 
+INCDIR = include
 CFLAGS = -std=c99 -Os -G0 -Wall -fno-pic $(addprefix -I, $(INCDIR))
 
 CFLAGS += -I include -fshort-wchar
@@ -22,7 +29,7 @@ USE_KERNEL_LIBS=1
 
 LIBDIR = 
 LDFLAGS =  -nostartfiles
-LIBS = -lpspsystemctrl_kernel -lpspusbdevice_driver -lpspreg
+LIBS = -lcisoread -lpspsystemctrl_kernel -lpspusbdevice_driver -lpspreg
 
 PSP_FW_VERSION = 150
 
