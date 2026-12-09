@@ -2,16 +2,16 @@ TARGET = vshctrl150
 
 OBJS = \
 	main.o \
-	vshmenu.o \
-	registry.o \
-	dirent_track.o \
-	disctype.o \
 	imports.o \
-	isoreader.o \
-	virtual_mp4.o \
-	virtual_pbp.o \
-	vshpatch.o \
-	xmbiso.o \
+	src/vshmenu.o \
+	src/registry.o \
+	src/dirent_track.o \
+	src/disctype.o \
+	src/isoreader.o \
+	src/virtual_mp4.o \
+	src/virtual_pbp.o \
+	src/vshpatch.o \
+	src/xmbiso.o \
 
 INCDIR = include
 CFLAGS = -std=c99 -Os -G0 -Wall -fno-pic $(addprefix -I, $(INCDIR))
