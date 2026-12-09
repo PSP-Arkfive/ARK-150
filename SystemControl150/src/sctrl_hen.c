@@ -6,6 +6,18 @@
 
 #include "modulemanager.h"
 
+// Get HEN Version
+int sctrlHENGetVersion()
+{
+    return 1;
+}
+
+// Get HEN Minor Version
+int sctrlHENGetMinorVersion()
+{
+    return 50;
+}
+
 // Register Prologue Module Start Handler
 STMOD_HANDLER sctrlHENSetStartModuleHandler(STMOD_HANDLER new_handler)
 {

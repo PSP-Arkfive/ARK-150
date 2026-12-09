@@ -119,3 +119,11 @@ int sctrlKernelSetUserLevel(int level)
     // Return previous User Level
     return previouslevel;
 }
+
+int sctrlKernelQuerySystemCall(void *func_addr)
+{
+    u32 k1 = pspSdkSetK1(0);
+    int ret = sceKernelQuerySystemCall(func_addr);
+    pspSdkSetK1(k1);
+    return ret;
+}
