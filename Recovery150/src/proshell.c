@@ -7,6 +7,7 @@
 #include <pspiofilemgr.h>
 #include <pspctrl.h>
 #include <pspinit.h>
+#include <pspumd.h>
 
 #include <kubridge.h>
 #include <systemctrl.h>
@@ -839,6 +840,7 @@ void start(void)
             if (strstr(bootpath, "/ISO/VIDEO/"))
             {
                 sctrlSESetBootConfFileIndex(BOOT_MODE_VSHUMD);
+                sctrlSESetDiscType(PSP_UMD_TYPE_VIDEO);
                 sctrlKernelExitVSH(NULL);
             }
             else {
