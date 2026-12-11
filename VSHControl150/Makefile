@@ -8,7 +8,6 @@ OBJS = \
 	src/dirent_track.o \
 	src/disctype.o \
 	src/isoreader.o \
-	src/virtual_mp4.o \
 	src/virtual_pbp.o \
 	src/vshpatch.o \
 	src/xmbiso.o \
