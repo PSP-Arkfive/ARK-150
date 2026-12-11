@@ -77,14 +77,18 @@ SceUID videoIoOpen(const char* file, u32 flags, u32 mode){
 
 SceUID videoIoDopen(const char* dir){
     SceUID res = sceIoDopen(dir);
-    video_dd = res;
 
-    int k1 = pspSdkSetK1(0);
-    static char* isovideo_path = "ms0:/ISO/VIDEO";
-    isovideo_path[0] = dir[0];
-    isovideo_path[1] = dir[1];
-    isovideo_fd = sceIoDopen(isovideo_path);
-    pspSdkSetK1(k1);
+    video_dir[0] = dir[0]; // adjust device (psp go)
+    video_dir[1] = dir[1];
+    if (strcasecmp(dir, video_dir) == 0) { // check if /VIDEO/ folder has been opened
+        int k1 = pspSdkSetK1(0);
+        isovideo_dir[0] = dir[0]; // adjust device (psp go)
+        isovideo_dir[1] = dir[1];
+        isovideo_fd = sceIoDopen(isovideo_dir); // open /ISO/VIDEO/ folder too
+        pspSdkSetK1(k1);
+        if (res < 0) res = FAKE_UID;
+        video_dd = res;
+    }
 
     return res;
 }
@@ -129,7 +133,7 @@ int videoIoRead(SceUID fd, void* buf, u32 size){
 int videoIoDread(SceUID fd, SceIoDirent *dir){
     int res = sceIoDread(fd, dir);
 
-    if (res == 0){
+    if (res == 0 || fd == FAKE_UID){
         int k1 = pspSdkSetK1(0);
         res = sceIoDread(isovideo_fd, dir);
         if (res>0 && dir->d_name[0] != '.'){
@@ -155,11 +159,15 @@ int videoIoClose(SceUID fd){
 
 int videoIoDclose(SceUID fd){
     int res = sceIoDclose(fd);
-    int k1 = pspSdkSetK1(0);
-    sceIoDclose(isovideo_fd);
-    pspSdkSetK1(k1);
-    video_dd = -1;
-    isovideo_fd = -1;
+    if (fd == video_dd){ // when closing /VIDEO/, close /ISO/VIDEO/ too
+        if (isovideo_fd != fd){
+            int k1 = pspSdkSetK1(0);
+            sceIoDclose(isovideo_fd);
+            pspSdkSetK1(k1);
+        }
+        video_dd = -1;
+        isovideo_fd = -1;
+    }
     return res;
 }
 
